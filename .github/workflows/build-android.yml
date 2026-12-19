@@ -22,17 +22,21 @@ jobs:
           repository: WSK-build/dsh-plugin-my-deepseek
           ref: main
           path: ui-source
+      - name: Set up pnpm
+        uses: pnpm/action-setup@v4
+        with:
+          version: 10
       - name: Set up Node
         uses: actions/setup-node@v4
         with:
           node-version: 22
-          cache: npm
-          cache-dependency-path: ui-source/package-lock.json
+          cache: pnpm
+          cache-dependency-path: ui-source/pnpm-lock.yaml
       - name: Build mobile WebView assets
         working-directory: ui-source
         run: |
-          npm ci
-          npm run build:mobile
+          pnpm install --frozen-lockfile
+          pnpm run build:mobile
           mkdir -p android/android/app/src/main/assets/public
           cp -R build/mobile/www/. android/android/app/src/main/assets/public/
       - name: Overlay hybrid Android integration
