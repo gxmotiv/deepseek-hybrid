@@ -43,13 +43,13 @@ if (!app.includes("abiFilters")) {
 if (!app.includes("ktor-server-netty")) {
   app = app.replace(
     'implementation "com.squareup.okhttp3:okhttp:4.12.0"',
-    'implementation "com.squareup.okhttp3:okhttp:4.12.0"\n    implementation "io.ktor:ktor-server-core:3.0.3"\n    implementation "io.ktor:ktor-server-netty:3.0.3"\n    implementation "org.jetbrains.kotlinx:kotlinx-serialization-json:1.7.3"\n    implementation "org.jetbrains.kotlinx:kotlinx-coroutines-android:1.9.0"\n    implementation "org.bouncycastle:bcprov-jdk18on:1.79"'
+    'implementation "com.squareup.okhttp3:okhttp:4.12.0"\n    implementation "io.ktor:ktor-server-core:3.0.3"\n    implementation "io.ktor:ktor-server-netty:3.0.3"\n    implementation "io.ktor:ktor-server-cors:3.0.3"\n    implementation "org.jetbrains.kotlinx:kotlinx-serialization-json:1.7.3"\n    implementation "org.jetbrains.kotlinx:kotlinx-coroutines-android:1.9.0"\n    implementation "org.bouncycastle:bcprov-jdk18on:1.79"'
   );
 }
 if (!app.includes("kotlinOptions")) {
   app = app.replace(
-    "apply from: 'capacitor.build.gradle'",
-    "kotlinOptions { jvmTarget = '21' }\n\napply from: 'capacitor.build.gradle'"
+    "    buildTypes {",
+    "    kotlinOptions { jvmTarget = '21' }\n    buildTypes {"
   );
 }
 fs.writeFileSync(appGradle, app);
