@@ -14,7 +14,11 @@ import com.wskbuild.mydeepseek.MainActivity
 import com.wskbuild.mydeepseek.R
 import com.wskbuild.mydeepseek.auth.DeepSeekUserTokenProvider
 import io.ktor.http.ContentType
+import io.ktor.http.HttpHeaders
+import io.ktor.http.HttpMethod
 import io.ktor.http.HttpStatusCode
+import io.ktor.server.application.install
+import io.ktor.server.plugins.cors.routing.CORS
 import io.ktor.server.engine.EmbeddedServer
 import io.ktor.server.engine.embeddedServer
 import io.ktor.server.engine.stop
@@ -54,6 +58,14 @@ class HybridServerService : Service() {
         scope.launch {
             runCatching {
                 server = embeddedServer(Netty, host = "127.0.0.1", port = PORT) {
+                    install(CORS) {
+                        anyHost()
+                        allowMethod(HttpMethod.Get)
+                        allowMethod(HttpMethod.Post)
+                        allowMethod(HttpMethod.Options)
+                        allowHeader(HttpHeaders.ContentType)
+                        allowHeader(HttpHeaders.Authorization)
+                    }
                     routing {
                         get("/health") { call.respondText("{\"ok\":true}", ContentType.Application.Json) }
                         get("/auth") {
