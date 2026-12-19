@@ -75,7 +75,7 @@ class HybridServerService : Service() {
                         }
                         post("/auth") {
                             val obj = runCatching { Json.parseToJsonElement(call.receiveText()).jsonObject }.getOrNull()
-                            val token = obj?.get("token")?.jsonPrimitive?.contentOrNull()
+                            val token = obj?.get("token")?.jsonPrimitive?.contentOrNull
                             if (token.isNullOrBlank()) {
                                 call.respondText("{\"ok\":false,\"error\":\"missing token\"}", ContentType.Application.Json, HttpStatusCode.BadRequest)
                             } else if (!client.validate(token)) {
@@ -100,7 +100,7 @@ class HybridServerService : Service() {
                                 return@post
                             }
                             val model = request["model"]?.jsonPrimitive?.content ?: "deepseek-chat"
-                            val thinking = model.contains("reasoner") || request["reasoning_effort"]?.jsonPrimitive?.contentOrNull()?.let { it != "none" } == true
+                            val thinking = model.contains("reasoner") || request["reasoning_effort"]?.jsonPrimitive?.contentOrNull?.let { it != "none" } == true
                             val upstreamModel = if (thinking) "deepseek_reasoner" else "deepseek_chat"
                             val prompt = messagesToPrompt(request["messages"] as? JsonArray)
                             if (prompt.isBlank()) {
