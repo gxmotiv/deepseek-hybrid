@@ -25,7 +25,7 @@ public final class DeepSeekTokenValidator {
             JSONObject json = new JSONObject(value);
             if (json.has("value")) value = json.optString("value", "").trim();
         } catch (Exception ignored) { }
-        if (value.length() >= 2 && value.startsWith("\\"") && value.endsWith("\\"")) {
+        if (value.length() >= 2 && value.startsWith("\"") && value.endsWith("\"")) {
             value = value.substring(1, value.length() - 1);
         }
         return value.trim();
@@ -40,7 +40,7 @@ public final class DeepSeekTokenValidator {
                 .header("Referer", "https://chat.deepseek.com/")
                 .header("User-Agent", "Mozilla/5.0 (Linux; Android 13)")
                 .header("Content-Type", "application/json")
-                .post(RequestBody.create("{\\"target_path\\":\\"/api/v0/chat/completion\\"}", JSON)).build();
+                .post(RequestBody.create("{\"target_path\":\"/api/v0/chat/completion\"}", JSON)).build();
         try (Response response = client.newCall(request).execute()) {
             return response.isSuccessful();
         }
