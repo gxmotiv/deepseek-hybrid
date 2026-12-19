@@ -138,11 +138,11 @@ class DeepSeekWebClient {
             val difficulty = challenge["difficulty"]?.jsonPrimitive?.content?.toIntOrNull() ?: 4
             var nonce = 0L
             while (nonce < Long.MAX_VALUE) {
-                val signature = sha3("$salt_${expires}_$nonce")
+                val signature = sha3("${salt}_${expires}_${nonce}")
                 if (signature.take(difficulty).all { it == '0' }) break
                 nonce++
             }
-            val signature = sha3("$salt_${expires}_$nonce")
+            val signature = sha3("${salt}_${expires}_${nonce}")
             val payload = buildJsonObject {
                 put("algorithm", algorithm); put("challenge", value); put("salt", salt)
                 put("answer", nonce); put("signature", signature); put("target_path", "/api/v0/chat/completion")
