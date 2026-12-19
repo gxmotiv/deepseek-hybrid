@@ -11,7 +11,7 @@ export const HybridTokenSettings = () => {
   const [busy, setBusy] = useState(false)
 
   const refresh = async () => setStatus(await HybridAuth.getTokenStatus())
-  useEffect(() => { void refresh().catch((e) => setMessage(String(e))) }, [])
+  useEffect(() => { if (native) void refresh().catch((e) => setMessage(String(e))) }, [native])
 
   const run = async (action: () => Promise<void>) => {
     setBusy(true); setMessage('')
