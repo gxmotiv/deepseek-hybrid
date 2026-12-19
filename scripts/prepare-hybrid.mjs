@@ -24,6 +24,10 @@ if (!rootGradle.includes("kotlin-gradle-plugin")) {
     "classpath 'com.android.tools.build:gradle:8.13.0'\n        classpath 'org.jetbrains.kotlin:kotlin-gradle-plugin:2.1.0'\n        classpath 'org.jetbrains.kotlin:kotlin-serialization:2.1.0'"
   );
 }
+if (!rootGradle.includes("maven-central.storage-download.googleapis.com")) {
+  rootGradle = rootGradle.replace(/mavenCentral\(\)/g,
+    "maven { url 'https://maven-central.storage-download.googleapis.com/maven2/' }\n        mavenCentral()");
+}
 fs.writeFileSync(gradleRoot, rootGradle);
 
 const appGradle = path.join(ui, "android/android/app/build.gradle");
