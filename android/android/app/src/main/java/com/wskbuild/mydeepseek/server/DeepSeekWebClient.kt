@@ -130,7 +130,7 @@ class DeepSeekWebClient {
         http.newCall(req).execute().use { response ->
             if (!response.isSuccessful) return@runCatching null
             val challenge = json.parseToJsonElement(response.body?.string().orEmpty()).jsonObject
-                .getValue("data").jsonObject.getValue("biz_data").jsonObject.getValue("challenge").jsonObject
+                .getValue("data").jsonObject.getValue("biz_data").jsonObject.getValue("challenge").jsonPrimitive.content.let { json.parseToJsonElement(it).jsonObject }
             val algorithm = challenge["algorithm"]?.jsonPrimitive?.content ?: "DeepSeekHashV1"
             val value = challenge["challenge"]?.jsonPrimitive?.content ?: return@runCatching null
             val salt = challenge["salt"]?.jsonPrimitive?.content ?: ""
