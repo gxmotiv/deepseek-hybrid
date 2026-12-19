@@ -1,7 +1,8 @@
 import { useEffect, useState } from 'react'
-import { HybridAuth, type HybridTokenStatus } from '../shared/hybrid-auth-plugin.js'
+import { HybridAuth, hasHybridAuth, type HybridTokenStatus } from '../shared/hybrid-auth-plugin.js'
 
 export const HybridTokenSettings = () => {
+  if (!hasHybridAuth()) return null
   const [status, setStatus] = useState<HybridTokenStatus | null>(null)
   const [token, setToken] = useState('')
   const [passphrase, setPassphrase] = useState('')
