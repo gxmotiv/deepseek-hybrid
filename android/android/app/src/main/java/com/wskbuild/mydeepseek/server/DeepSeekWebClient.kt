@@ -74,7 +74,7 @@ class DeepSeekWebClient {
                     if (raw.isEmpty() || raw == "[DONE]") continue
                     val obj = runCatching { json.parseToJsonElement(raw).jsonObject }.getOrNull() ?: continue
                     if (event == "ready") {
-                        messageId = obj["response_message_id"]?.jsonPrimitive?.contentOrNull()
+                        messageId = obj["response_message_id"]?.jsonPrimitive?.contentOrNull
                         event = ""
                         continue
                     }
@@ -82,12 +82,12 @@ class DeepSeekWebClient {
                     val v = obj["v"]
                     val responseObj = (v as? JsonObject)?.get("response") as? JsonObject
                     if (responseObj != null) {
-                        messageId = responseObj["message_id"]?.jsonPrimitive?.contentOrNull() ?: messageId
+                        messageId = responseObj["message_id"]?.jsonPrimitive?.contentOrNull ?: messageId
                         val fragments = responseObj["fragments"] as? JsonArray ?: continue
                         fragments.forEachIndexed { index, element ->
                             val fragment = element as? JsonObject ?: return@forEachIndexed
-                            val id = fragment["id"]?.jsonPrimitive?.contentOrNull() ?: index.toString()
-                            val content = fragment["content"]?.jsonPrimitive?.contentOrNull() ?: return@forEachIndexed
+                            val id = fragment["id"]?.jsonPrimitive?.contentOrNull ?: index.toString()
+                            val content = fragment["content"]?.jsonPrimitive?.contentOrNull ?: return@forEachIndexed
                             val previous = emitted[id] ?: 0
                             if (content.length <= previous) return@forEachIndexed
                             val delta = content.substring(previous)
@@ -100,13 +100,13 @@ class DeepSeekWebClient {
                         }
                         continue
                     }
-                    val path = obj["p"]?.jsonPrimitive?.contentOrNull()
+                    val path = obj["p"]?.jsonPrimitive?.contentOrNull
                     val value = obj["v"]
                     if (path == "response/fragments" && value is JsonArray) {
                         value.forEachIndexed { index, element ->
                             val f = element as? JsonObject ?: return@forEachIndexed
-                            val id = f["id"]?.jsonPrimitive?.contentOrNull() ?: index.toString()
-                            val content = f["content"]?.jsonPrimitive?.contentOrNull() ?: return@forEachIndexed
+                            val id = f["id"]?.jsonPrimitive?.contentOrNull ?: index.toString()
+                            val content = f["content"]?.jsonPrimitive?.contentOrNull ?: return@forEachIndexed
                             val old = emitted[id] ?: 0
                             if (content.length > old) {
                                 val delta = content.substring(old); emitted[id] = content.length
