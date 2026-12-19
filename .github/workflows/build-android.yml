@@ -1,0 +1,63 @@
+name: Build hybrid Android APK
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main, integration/auth-layer]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout hybrid integration
+        uses: actions/checkout@v4
+      - name: Checkout DeepSeek WebView source
+        uses: actions/checkout@v4
+        with:
+          repository: WSK-build/dsh-plugin-my-deepseek
+          ref: main
+          path: ui-source
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: ui-source/package-lock.json
+      - name: Build mobile WebView assets
+        working-directory: ui-source
+        run: |
+          npm ci
+          npm run build:mobile
+          mkdir -p android/android/app/src/main/assets/public
+          cp -R build/mobile/www/. android/android/app/src/main/assets/public/
+      - name: Overlay hybrid Android integration
+        run: node scripts/prepare-hybrid.mjs ui-source
+      - name: Set up Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v4
+      - name: Build APK
+        working-directory: ui-source/android/android
+        run: |
+          chmod +x gradlew
+          ./gradlew --no-daemon assembleDebug
+      - name: Verify APK ABI
+        run: |
+          APK="ui-source/android/android/app/build/outputs/apk/debug/app-debug.apk"
+          test -s "$APK"
+          "$ANDROID_HOME/build-tools/$(ls "$ANDROID_HOME/build-tools" | sort -V | tail -1)/aapt" dump badging "$APK" | grep -q "package:"
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: deepseek-hybrid-armv7-debug
+          path: ui-source/android/android/app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error
+          retention-days: 7
