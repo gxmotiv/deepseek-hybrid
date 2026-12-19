@@ -19,8 +19,6 @@ export const HybridTokenSettings = () => {
     finally { setBusy(false) }
   }
 
-  if (!native) return null
-
   const startGitHub = () => run(async () => {
     const flow = await HybridAuth.startGitHubDeviceFlow()
     setDevice({ code: flow.deviceCode, userCode: flow.userCode, uri: flow.verificationUri, interval: flow.interval, expiresAt: Date.now() + flow.expiresIn * 1000 })
@@ -48,6 +46,8 @@ export const HybridTokenSettings = () => {
     void poll()
     return () => { cancelled = true }
   }, [device?.code])
+
+  if (!native) return null
 
   return (
     <section className="hybrid-token-settings">
