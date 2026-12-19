@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react'
 import { HybridAuth, hasHybridAuth, type HybridTokenStatus } from '../shared/hybrid-auth-plugin.js'
 
 export const HybridTokenSettings = () => {
-  if (!hasHybridAuth()) return null
+  const native = hasHybridAuth()
   const [status, setStatus] = useState<HybridTokenStatus | null>(null)
   const [token, setToken] = useState('')
   const [passphrase, setPassphrase] = useState('')
@@ -18,6 +18,8 @@ export const HybridTokenSettings = () => {
     try { await action(); await refresh() } catch (e) { setMessage(e instanceof Error ? e.message : String(e)) }
     finally { setBusy(false) }
   }
+
+  if (!native) return null
 
   const startGitHub = () => run(async () => {
     const flow = await HybridAuth.startGitHubDeviceFlow()
