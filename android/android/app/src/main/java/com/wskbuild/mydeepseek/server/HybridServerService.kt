@@ -59,7 +59,8 @@ class HybridServerService : Service() {
             runCatching {
                 server = embeddedServer(Netty, host = "127.0.0.1", port = PORT) {
                     install(CORS) {
-                        anyHost()
+                        allowHost("localhost", schemes = listOf("http", "https", "capacitor"))
+                        allowHost("127.0.0.1", schemes = listOf("http"))
                         allowMethod(HttpMethod.Get)
                         allowMethod(HttpMethod.Post)
                         allowMethod(HttpMethod.Options)
